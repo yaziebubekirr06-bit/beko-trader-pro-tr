@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>BEKO TRADER PRO TR v8 · Genel yön ve mobil görünüm</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#17253a;--line:#26364d;--txt:#edf3fb;--muted:#9aabc1;--green:#21c58e;--red:#ff657a;--gold:#f4c45e;--blue:#66aaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px 16px 16px;background:linear-gradient(135deg,#14243b,#0b1220);border-bottom:1px solid var(--line)}
+h1{font-size:21px;margin:0 0 5px;letter-spacing:.3px}header p{margin:0;color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:14px;display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{font-size:15px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+select,input,button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:11px;width:100%}
+button{background:#245c9d;border:0;font-weight:700;cursor:pointer;margin-top:9px}
+button.secondary{background:#26364d}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:var(--panel2);padding:12px;border-radius:11px;min-width:0;overflow:hidden}.metric b{display:block;font-size:clamp(13px,3.5vw,18px);line-height:1.25;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:clip;font-variant-numeric:tabular-nums;letter-spacing:-.35px}.metric .grid{gap:8px}.metric .grid>div{min-width:0;overflow:hidden}
+.pill{font-size:11px;padding:5px 9px;border-radius:20px;background:#26364d;color:var(--muted)}
+.status{font-size:22px;font-weight:800;margin:6px 0}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--gold)}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
+.chartbox{height:430px;overflow:hidden;border-radius:10px;background:#0e1827}.chartbox iframe{width:100%;height:100%;border:0}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.note{border-left:3px solid var(--gold);padding:9px 11px;background:#242333;border-radius:7px;color:#e7dfc8;font-size:12px;line-height:1.5}
+.good{color:var(--green)}.bad{color:var(--red)}footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 18px 26px}
+@media(min-width:650px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style></head>
+<body>
+<header><h1>BEKO TRADER PRO TR</h1><p>Forex canlı veri ve sinyal yardımcısı · Mobil v8 · 7 zaman dilimi, genel yön ve okunaklı göstergeler</p></header>
+<main>
+<section class="card">
+ <div class="row"><h2>Piyasa grafiği</h2><span class="pill">TradingView</span></div>
+ <label for="pair">Parite</label>
+ <select id="pair">
+  <option value="EURUSD" data-tv="FX:EURUSD">EUR/USD</option>
+  <option value="GBPUSD" data-tv="FX:GBPUSD">GBP/USD</option>
+  <option value="USDJPY" data-tv="FX:USDJPY">USD/JPY</option>
+  <option value="XAUUSD" data-tv="OANDA:XAUUSD">XAU/USD (Altın)</option>
+ </select>
+ <div class="chartbox" style="margin-top:10px"><iframe id="tv" title="TradingView Forex chart" src="https://www.tradingview.com/widgetembed/?frameElementId=tv_chart&symbol=FX%3AEURUSD&interval=60&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=%23121d2e&studies=%5B%22STD%3BRSI%22%2C%22STD%3BMACD%22%2C%22STD%3BATR%22%5D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&locale=tr"></iframe></div>
+ <p class="small">Grafik TradingView'den; aşağıdaki fiyat ve göstergeler ayrı veri kaynağından gelir.</p>
+</section>
+<section class="card">
+ <div class="row"><h2>Canlı piyasa verisi</h2><span id="feedStatus" class="pill">BAĞLANIYOR…</span></div>
+ <div class="metric"><span class="small">Orta fiyat (Mid)</span><b id="mid">—</b><span class="small" id="quoteTime">Henüz veri alınmadı</span><span class="small" id="latency">Veri gecikmesi: ölçülüyor…</span></div>
+ <div class="grid" style="margin-top:10px">
+  <div class="metric"><span class="small">Bid · Satış fiyatı</span><b id="bid">—</b></div>
+  <div class="metric"><span class="small">Ask · Alış fiyatı</span><b id="ask">—</b></div>
+  <div class="metric"><span class="small">Spread</span><b id="spread">—</b></div>
+  <div class="metric"><span class="small">Günlük değişim</span><b id="change">—</b></div>
+ </div>
+ <p class="small" id="feedInfo">Fiyatlar biquote üçüncü taraf akışından gelir; Exness hesabının Bid/Ask fiyatı değildir ve işlem fiyatı garantisi vermez.</p>
+ <div class="grid"><button class="secondary" id="refresh">Şimdi yenile</button><button class="secondary" id="notify">Bildirimleri aç</button></div><p class="small" id="notifyInfo">Bildirim için tarayıcı izni gerekir. Sayfa açıkken çalışır.</p>
+</section>
+<section class="card">
+ <div class="row"><h2>Çoklu zaman dilimi analizi</h2><span class="pill">M1 · M5 · M15 · M30 · H1 · H4 · D1</span></div>
+<p class="small">Her zaman dilimi kendi kapanmış mumlarından RSI(14), MACD, ATR(14) ve EMA(50) hesaplar. Fiyat akışı ile mum analizi ayrı yenilenir. Veri gelmeyen zaman dilimi için sinyal üretilmez.</p>
+<div class="metric wide" id="overallCard" style="margin-bottom:10px"><div class="row"><b>GENEL PİYASA YÖNÜ</b><span class="pill" id="overallCount">0/7 analiz</span></div><div class="status wait" id="overallSignal">VERİ BEKLENİYOR</div><div class="small" id="overallReason">Zaman dilimi analizleri geldikçe genel görünüm hesaplanacak. Bu bir olasılık veya başarı yüzdesi değildir.</div></div>
+<div class="grid">
+<div class="metric"><div class="row"><b>M1 · 1 dakika</b><span class="pill" id="tfM1age">Veri bekleniyor</span></div><div id="tfM1signal" class="status wait">BEKLENİYOR</div><div class="small" id="tfM1reason">M1 analizi yükleniyor…</div><div class="grid" style="margin-top:8px"><div><span class="small">RSI</span><b id="tfM1rsi">—</b></div><div><span class="small">MACD</span><b id="tfM1macd">—</b></div><div><span class="small">ATR</span><b id="tfM1atr">—</b></div><div><span class="small">EMA 50</span><b id="tfM1ema">—</b></div></div></div>
+<div class="metric"><div class="row"><b>M5 · 5 dakika</b><span class="pill" id="tfM5age">Veri bekleniyor</span></div><div id="tfM5signal" class="status wait">BEKLENİYOR</div><div class="small" id="tfM5reason">M5 analizi yükleniyor…</div><div class="grid" style="margin-top:8px"><div><span class="small">RSI</span><b id="tfM5rsi">—</b></div><div><span class="small">MACD</span><b id="tfM5macd">—</b></div><div><span class="small">ATR</span><b id="tfM5atr">—</b></div><div><span class="small">EMA 50</span><b id="tfM5ema">—</b></div></div></div>
+<div class="metric"><div class="row"><b>M15 · 15 dakika</b><span class="pill" id="tfM15age">Veri bekleniyor</span></div><div id="tfM15signal" class="status wait">BEKLENİYOR</div><div class="small" id="tfM15reason">M15 analizi yükleniyor…</div><div class="grid" style="margin-top:8px"><div><span class="small">RSI</span><b id="tfM15rsi">—</b></div><div><span class="small">MACD</span><b id="tfM15macd">—</b></div><div><span class="small">ATR</span><b id="tfM15atr">—</b></div><div><span class="small">EMA 50</span><b id="tfM15ema">—</b></div></div></div>
+<div class="metric"><div class="row"><b>M30 · 30 dakika</b><span class="pill" id="tfM30age">Veri bekleniyor</span></div><div id="tfM30signal" class="status wait">BEKLENİYOR</div><div class="small" id="tfM30reason">M30 analizi yükleniyor…</div><div class="grid" style="margin-top:8px"><div><span class="small">RSI</span><b id="tfM30rsi">—</b></div><div><span class="small">MACD</span><b id="tfM30macd">—</b></div><div><span class="small">ATR</span><b id="tfM30atr">—</b></div><div><span class="small">EMA 50</span><b id="tfM30ema">—</b></div></div></div>
+<div class="metric"><div class="row"><b>H1 · 1 saat</b><span class="pill" id="tfH1age">Veri bekleniyor</span></div><div id="tfH1signal" class="status wait">BEKLENİYOR</div><div class="small" id="tfH1reason">H1 analizi yükleniyor…</div><div class="grid" style="margin-top:8px"><div><span class="small">RSI</span><b id="tfH1rsi">—</b></div><div><span class="small">MACD</span><b id="tfH1macd">—</b></div><div><span class="small">ATR</span><b id="tfH1atr">—</b></div><div><span class="small">EMA 50</span><b id="tfH1ema">—</b></div></div></div>
+<div class="metric"><div class="row"><b>H4 · 4 saat</b><span class="pill" id="tfH4age">Veri bekleniyor</span></div><div id="tfH4signal" class="status wait">BEKLENİYOR</div><div class="small" id="tfH4reason">H4 analizi yükleniyor…</div><div class="grid" style="margin-top:8px"><div><span class="small">RSI</span><b id="tfH4rsi">—</b></div><div><span class="small">MACD</span><b id="tfH4macd">—</b></div><div><span class="small">ATR</span><b id="tfH4atr">—</b></div><div><span class="small">EMA 50</span><b id="tfH4ema">—</b></div></div></div>
+<div class="metric"><div class="row"><b>D1 · 1 gün</b><span class="pill" id="tfD1age">Veri bekleniyor</span></div><div id="tfD1signal" class="status wait">BEKLENİYOR</div><div class="small" id="tfD1reason">D1 analizi yükleniyor…</div><div class="grid" style="margin-top:8px"><div><span class="small">RSI</span><b id="tfD1rsi">—</b></div><div><span class="small">MACD</span><b id="tfD1macd">—</b></div><div><span class="small">ATR</span><b id="tfD1atr">—</b></div><div><span class="small">EMA 50</span><b id="tfD1ema">—</b></div></div></div>
+</div><p class="small" id="tfSummary" style="margin-top:10px">Sinyaller teknik gösterge uyumuna dayalı ön değerlendirmedir; kesin sonuç veya otomatik emir değildir.</p></section>
+<section class="card" style="display:none">\n <div class="row"><h2>Otomatik teknik analiz</h2><span class="pill">H1 mumları · 60 sn yenileme</span></div>
+ <div class="grid">
+  <div class="metric"><span class="small">RSI (14)</span><b id="rsi">—</b></div>
+  <div class="metric"><span class="small">MACD histogram</span><b id="macd">—</b></div>
+  <div class="metric"><span class="small">ATR (14)</span><b id="atr">—</b></div><div class="metric"><span class="small">EMA (50)</span><b id="ema">—</b></div>
+  <div class="metric"><span class="small">Mum verisi</span><b id="bars">—</b></div>
+ </div>
+ <div class="metric" style="margin-top:10px"><span class="small">Sinyal (ön değerlendirme)</span><div id="signal" class="status wait">VERİ BEKLENİYOR</div><div id="reason" class="small">Canlı veri bekleniyor.</div><div id="signalTime" class="small">Sinyal zamanı: —</div></div>
+ <div class="grid" style="margin-top:10px"><div class="metric"><span class="small">Tahmini Stop Loss</span><b id="sl">—</b></div><div class="metric"><span class="small">Tahmini Take Profit</span><b id="tp">—</b></div></div>
+ <p class="small">Hızlı fiyat akışında son fiyatla sinyal tekrar değerlendirilir; RSI/MACD/ATR/EMA mum verisi 60 saniyede bir yenilenir. SL=1×ATR, TP=1,5×ATR. Tek başına işlem kararı değildir.</p>
+</section>
+<section class="card wide">
+ <div class="row"><h2>İşlem günlüğü</h2><span class="pill">Bu telefonda saklanır</span></div>
+ <div class="grid"><div><label for="entry">İşlem fiyatı</label><input id="entry" type="number" step="any" placeholder="Giriş fiyatı"></div><div><label for="side">Yön</label><select id="side"><option>BUY</option><option>SELL</option></select></div></div>
+ <button id="save">Günlüğe kaydet</button><button class="secondary" id="clear">Günlüğü temizle</button>
+ <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Tarih</th><th>Parite</th><th>Yön</th><th>Giriş</th><th>SL</th><th>TP</th></tr></thead><tbody id="log"><tr><td colspan="6" class="muted">Henüz kayıt yok.</td></tr></tbody></table></div>
+</section>
+<section class="card wide">
+ <h2>Önemli notlar</h2>
+ <div class="note">Bu sürüm fiyatı yaklaşık 5 saniyede bir kontrol eder; yedi zaman diliminin mumlarını yaklaşık 60 saniyede bir yeniler. Emir göndermez ve Exness MT5 hesabına bağlanmaz. Sorgu sıklığı fiyatın o sıklıkta değişeceği anlamına gelmez; sağlayıcı aynı tick değerini döndürebilir. Veri sağlayıcısı üçüncü taraftır, fiyatlar Exness hesabındaki Bid/Ask ile farklı olabilir. Forex piyasası kapalıyken son fiyat eski olabilir; uygulama bunu işaretler. Gerçek para ile işlem için kullanma.</div>
+ <p class="small">Veri kaynağı: biquote API (dokümantasyonunda ücretsiz ve API anahtarsız erişim belirtiliyor). Bağlantı ve hizmet kullanılabilirliği sağlayıcıya bağlıdır. Fiyat sorgusu yaklaşık 5 saniyede bir, M1–D1 mum sorguları yaklaşık 60 saniyede bir yapılır. Sağlayıcı veya telefon bağlantısı gecikme yaşatabilir. Mobil tarayıcı arka planda veya ekran kapalıyken sorgular durabilir; sayfa kapalıyken bildirim garantisi yoktur.</p>
+</section>
+</main><footer>BEKO TRADER PRO TR v8 · Analiz prototipi · Otomatik emir yoktur</footer>
+<script>
+const $=id=>document.getElementById(id);
+const API='https://biquote.io/api';
+const pretty=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
+const selected=()=> $('pair').value;
+let latest=null, lastSignal=null, previousDirection=null, quoteBusy=false, barsBusy=false;
+let quoteTimer=null, barsTimer=null, indicators=null, notificationEnabled=false;
+const QUOTE_INTERVAL=5000, BARS_INTERVAL=60000;
+function setFeed(text,kind=''){
+ $('feedStatus').textContent=text;
+ $('feedStatus').className='pill '+(kind==='good'?'good':kind==='bad'?'bad':'');
+}
+function precision(v){return Number(v).toPrecision(8).replace(/\.?0+$/,'')}
+async function getJSON(url){
+ const r=await fetch(url,{cache:'no-store'});
+ if(!r.ok) throw new Error('HTTP '+r.status);
+ return await r.json();
+}
+function ema(values,period){
+ const k=2/(period+1); let out=[]; let prev=values[0]; out.push(prev);
+ for(let i=1;i<values.length;i++){prev=values[i]*k+prev*(1-k);out.push(prev);}
+ return out;
+}
+function calcRSI(closes,period=14){
+ if(closes.length<=period)return null;
+ let gains=0,losses=0;
+ for(let i=1;i<=period;i++){let d=closes[i]-closes[i-1];if(d>=0)gains+=d;else losses-=d;}
+ let ag=gains/period,al=losses/period;
+ for(let i=period+1;i<closes.length;i++){let d=closes[i]-closes[i-1];ag=(ag*(period-1)+Math.max(d,0))/period;al=(al*(period-1)+Math.max(-d,0))/period;}
+ if(al===0)return 100;
+ return 100-(100/(1+ag/al));
+}
+function calcATR(bars,period=14){
+ if(bars.length<=period)return null;
+ let trs=[];
+ for(let i=1;i<bars.length;i++){const b=bars[i],p=bars[i-1].close;trs.push(Math.max(b.high-b.low,Math.abs(b.high-p),Math.abs(b.low-p)));}
+ let a=trs.slice(0,period).reduce((x,y)=>x+y,0)/period;
+ for(let i=period;i<trs.length;i++)a=(a*(period-1)+trs[i])/period;
+ return a;
+}
+function calcMACD(closes){
+ if(closes.length<35)return null;
+ const e12=ema(closes,12),e26=ema(closes,26),line=closes.map((_,i)=>e12[i]-e26[i]),sig=ema(line.slice(25),9);
+ return line[line.length-1]-sig[sig.length-1];
+}
+function calculateIndicators(data){
+ const bars=data.bars.filter(b=>Number.isFinite(Number(b.close))&&Number.isFinite(Number(b.high))&&Number.isFinite(Number(b.low))).sort((a,b)=>new Date(a.openTime)-new Date(b.openTime));
+ const closes=bars.map(b=>Number(b.close));
+ const r=calcRSI(closes),m=calcMACD(closes),a=calcATR(bars),e=closes.length>=50?ema(closes,50).at(-1):null;
+ if(r===null||m===null||a===null||e===null)throw new Error('Teknik gösterge için yeterli mum verisi yok');
+ indicators={rsi:r,macd:m,atr:a,ema:e,bars:bars.length,updatedAt:new Date()};
+ $('rsi').textContent=r.toFixed(2);$('macd').textContent=pretty(m);$('atr').textContent=pretty(a);$('ema').textContent=pretty(e);$('bars').textContent=bars.length+' mum';
+ if(latest)updateSignal(latest);
+}
+function notifySignal(dir,price){
+ if(!notificationEnabled||dir==='WAIT')return;
+ const title='BEKO TRADER PRO TR · '+dir;
+ const body=selected()+' · Fiyat: '+pretty(price)+' · Ön değerlendirme sinyali';
+ try{
+  if('Notification' in window && Notification.permission==='granted')new Notification(title,{body});
+ }catch(e){}
+}
+function updateSignal(q){
+ if(!indicators)return;
+ const p=Number(q.mid),{rsi:r,macd:m,atr:a,ema:e}=indicators;
+ let dir='WAIT',why='Göstergeler aynı yönü doğrulamıyor; bekle.';
+ if(p>e&&r>50&&m>0){dir='BUY';why='Fiyat EMA50 üzerinde, RSI 50 üzerinde ve MACD histogram pozitif.';}
+ else if(p<e&&r<50&&m<0){dir='SELL';why='Fiyat EMA50 altında, RSI 50 altında ve MACD histogram negatif.';}
+ const stale=!!q.stale||q.marketState==='closed'||Number(q.quoteAgeSeconds||0)>120;
+ if(stale){dir='WAIT';why='Fiyat verisi eski veya piyasa kapalı; güvenli sinyal üretimi durduruldu.';}
+ const sl=dir==='BUY'?p-a:dir==='SELL'?p+a:null;
+ const tp=dir==='BUY'?p+1.5*a:dir==='SELL'?p-1.5*a:null;
+ $('signal').textContent=dir==='WAIT'?'BEKLE':dir;
+ $('signal').className='status '+(dir==='BUY'?'buy':dir==='SELL'?'sell':'wait');
+ $('reason').textContent=why;
+ $('signalTime').textContent='Sinyal hesaplama: '+new Date().toLocaleTimeString('tr-TR')+' · EMA50 filtresi';
+ $('sl').textContent=sl===null?'—':pretty(sl);$('tp').textContent=tp===null?'—':pretty(tp);
+ if(previousDirection!==null&&dir!==previousDirection)notifySignal(dir,p);
+ previousDirection=dir;
+ lastSignal={pair:selected(),dir,price:p,sl,tp};
+}
+async function refreshQuote(){
+ if(quoteBusy)return;quoteBusy=true;
+ const sym=selected(),started=performance.now();
+ try{
+  const q=await getJSON(`${API}/${sym}?allowStale=true`);
+  const elapsed=Math.round(performance.now()-started);
+  if(!q||typeof q.mid!=='number')throw new Error('Beklenmeyen fiyat verisi biçimi');
+  latest=q;
+  $('mid').textContent=pretty(q.mid);$('bid').textContent=pretty(q.bid);$('ask').textContent=pretty(q.ask);
+  $('spread').textContent=pretty(q.spread);
+  $('change').textContent=(q.dayDiffPercent>0?'+':'')+Number(q.dayDiffPercent||0).toFixed(2)+'%';
+  const stamp=q.timestamp?new Date(q.timestamp):null;
+  const age=stamp&&!isNaN(stamp)?Math.max(0,Math.round((Date.now()-stamp.getTime())/1000)):Infinity;
+  const stale=!!q.stale||q.marketState==='closed'||age>120||!Number.isFinite(age);
+  q._ageSeconds=age;q._stale=stale;
+  $('quoteTime').textContent=(stamp&&!isNaN(stamp)?'Son fiyat zamanı: '+stamp.toLocaleString('tr-TR'):'Zaman bilgisi yok')+' · '+(stale?'Eski/kapalı piyasa verisi':'Güncel veri');
+  $('latency').textContent='İstek yanıt süresi: '+elapsed+' ms · Sağlayıcı fiyat yaşı: '+age+' sn';
+  if(indicators)updateSignal(q);
+  if(stale){setFeed('ESKİ VERİ / PİYASA KAPALI','bad');$('feedInfo').textContent='Fiyat eski olabilir. Yeni kotasyon gelene kadar sinyali kullanma.';}
+  else{setFeed('FİYAT GÜNCEL','good');$('feedInfo').textContent='Fiyat akışı yaklaşık 5 saniyede bir kontrol edilir. Üçüncü taraf veri kaynağıdır; Exness fiyat garantisi değildir.';}
+ }catch(e){
+  setFeed('FİYAT BAĞLANTI HATASI','bad');$('feedInfo').textContent='Fiyat alınamadı: '+e.message+'. Son gösterilen fiyat güncel kabul edilmemelidir.';
+  $('latency').textContent='İstek başarısız';$('signal').textContent='VERİ BEKLENİYOR';$('signal').className='status wait';$('reason').textContent='Güncel fiyat alınamadığı için sinyal güvenli biçimde durduruldu.';
+ }finally{quoteBusy=false;}
+}
+async function refreshBars(){
+ if(barsBusy)return;barsBusy=true;
+ try{
+  const data=await getJSON(`${API}/${selected()}/ohlc?interval=1h&limit=100`);
+  if(!data||!Array.isArray(data.bars))throw new Error('Beklenmeyen mum verisi biçimi');
+  calculateIndicators(data);
+ }catch(e){
+  $('bars').textContent='Veri hatası';$('reason').textContent='Teknik göstergeler yenilenemedi: '+e.message;
+ }finally{barsBusy=false;}
+}
+async function refreshAll(){
+ await refreshQuote();
+}
+function updateChart(){
+ const s=$('pair').selectedOptions[0].dataset.tv;
+ $('tv').src='https://www.tradingview.com/widgetembed/?frameElementId=tv_chart&symbol='+encodeURIComponent(s)+'&interval=60&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=%23121d2e&studies=%5B%22STD%3BRSI%22%2C%22STD%3BMACD%22%2C%22STD%3BATR%22%5D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&locale=tr';
+}
+const tfConfig=[
+ {key:'M1',api:'1m',label:'M1',every:60000,limit:150},
+ {key:'M5',api:'5m',label:'M5',every:60000,limit:120},
+ {key:'M15',api:'15m',label:'M15',every:60000,limit:120},
+ {key:'M30',api:'30m',label:'M30',every:60000,limit:120},
+ {key:'H1',api:'1h',label:'H1',every:60000,limit:120},
+ {key:'H4',api:'4h',label:'H4',every:60000,limit:120},
+ {key:'D1',api:'1d',label:'D1',every:60000,limit:120}
+];
+const tfBusy=Object.fromEntries(tfConfig.map(x=>[x.key,false])),tfTimers=[];
+const tfResults={};
+function updateOverall(){
+ const valid=tfConfig.map(x=>tfResults[x.key]).filter(x=>x==='BUY'||x==='SELL'||x==='WAIT');
+ const buys=valid.filter(x=>x==='BUY').length,sells=valid.filter(x=>x==='SELL').length,waits=valid.filter(x=>x==='WAIT').length;
+ $('overallCount').textContent=valid.length+'/7 analiz';
+ let dir='VERİ BEKLENİYOR',cls='wait',reason='Zaman dilimi analizleri geldikçe genel görünüm hesaplanacak.';
+ if(valid.length){
+  if(buys>=4&&buys>sells){dir='BUY AĞIRLIKLI';cls='buy';reason=buys+' zaman dilimi BUY, '+sells+' SELL, '+waits+' BEKLE. Yönler tam uyumlu değil; bu sonuç işlem garantisi veya olasılık değildir.';}
+  else if(sells>=4&&sells>buys){dir='SELL AĞIRLIKLI';cls='sell';reason=sells+' zaman dilimi SELL, '+buys+' BUY, '+waits+' BEKLE. Yönler tam uyumlu değil; bu sonuç işlem garantisi veya olasılık değildir.';}
+  else {dir='KARIŞIK / BEKLE';reason=buys+' BUY, '+sells+' SELL, '+waits+' BEKLE. Zaman dilimleri yeterince aynı yönde değil.';}
+ }
+ $('overallSignal').textContent=dir;$('overallSignal').className='status '+cls;$('overallReason').textContent=reason;
+}
+function setTFText(key,suffix,value){const el=$('tf'+key+suffix);if(el)el.textContent=value;}
+function analyzeTF(key,data){
+ const bars=(data.bars||[]).filter(b=>!b.isOpen&&Number.isFinite(Number(b.close))&&Number.isFinite(Number(b.high))&&Number.isFinite(Number(b.low))).sort((a,b)=>new Date(a.openTime)-new Date(b.openTime));
+ const closes=bars.map(b=>Number(b.close)),r=calcRSI(closes),m=calcMACD(closes),a=calcATR(bars),e=closes.length>=50?ema(closes,50).at(-1):null;
+ if(r===null||m===null||a===null||e===null)throw new Error('En az 50 geçerli mum gerekli; gelen mum: '+bars.length);
+ const price=latest&&Number(latest.mid),valid=Number.isFinite(price);
+ let dir='WAIT',why='Göstergeler aynı yönü doğrulamıyor; bekle.';
+ if(latest&&latest._stale){why='Fiyat verisi eski veya piyasa kapalı; güvenli sinyal durduruldu.';}
+ else if(valid&&price>e&&r>50&&m>0){dir='BUY';why='Fiyat EMA50 üzerinde; RSI ve MACD yukarı yönü destekliyor.';}
+ else if(valid&&price<e&&r<50&&m<0){dir='SELL';why='Fiyat EMA50 altında; RSI ve MACD aşağı yönü destekliyor.';}
+ else if(!valid){why='Güncel fiyat bekleniyor.';}
+ setTFText(key,'rsi',r.toFixed(2));setTFText(key,'macd',pretty(m));setTFText(key,'atr',pretty(a));setTFText(key,'ema',pretty(e));
+ const sig=$('tf'+key+'signal');sig.textContent=dir==='WAIT'?'BEKLE':dir;sig.className='status '+(dir==='BUY'?'buy':dir==='SELL'?'sell':'wait');
+ setTFText(key,'reason',why+' · '+bars.length+' mum');
+ tfResults[key]=dir;updateOverall();
+ setTFText(key,'age','Güncellendi: '+new Date().toLocaleTimeString('tr-TR'));
+ return {dir,r,m,a,e,bars:bars.length};
+}
+async function refreshTF(cfg){
+ if(tfBusy[cfg.key])return;tfBusy[cfg.key]=true;
+ try{
+  const data=await getJSON(`${API}/${selected()}/ohlc?interval=${cfg.api}&limit=${cfg.limit}`);
+  if(!data||!Array.isArray(data.bars))throw new Error('Mum verisi biçimi beklenmiyor');
+  analyzeTF(cfg.key,data);
+  setTFText(cfg.key,'age','Güncel · '+new Date().toLocaleTimeString('tr-TR'));
+ }catch(e){
+  tfResults[cfg.key]=null;updateOverall();
+  const sig=$('tf'+cfg.key+'signal');sig.textContent='VERİ HATASI';sig.className='status wait';
+  setTFText(cfg.key,'reason',cfg.label+' verisi alınamadı: '+e.message);
+  setTFText(cfg.key,'age','Bağlantı/veri hatası');
+ }finally{tfBusy[cfg.key]=false;}
+}
+async function refreshAllTF(){await Promise.all(tfConfig.map(refreshTF));}
+$('pair').addEventListener('change',()=>{latest=null;indicators=null;previousDirection=null;tfConfig.forEach(x=>{tfResults[x.key]=null;setTFText(x.key,'signal','BEKLENİYOR');setTFText(x.key,'reason',x.label+' analizi yükleniyor…');setTFText(x.key,'age','Veri bekleniyor');});updateOverall();$('signal').textContent='VERİ BEKLENİYOR';$('reason').textContent='Yeni parite verisi bekleniyor.';updateChart();refreshAll();refreshAllTF();});
+$('refresh').onclick=refreshAll;
+$('notify').onclick=async()=>{
+ if(!('Notification' in window)){$('notifyInfo').textContent='Bu tarayıcı bildirim özelliğini desteklemiyor.';return;}
+ try{
+  const permission=await Notification.requestPermission();
+  notificationEnabled=permission==='granted';
+  $('notifyInfo').textContent=notificationEnabled?'Bildirim izni açık. Sayfa açıkken sinyal değişimleri bildirilebilir.':'Bildirim izni verilmedi.';
+  $('notify').textContent=notificationEnabled?'Bildirimler açık':'Bildirimleri aç';
+ }catch(e){$('notifyInfo').textContent='Bildirim izni alınamadı: '+e.message;}
+};
+function readLog(){try{return JSON.parse(localStorage.getItem('bekoLog')||'[]')}catch(e){return[]}}
+function render(){const arr=readLog();$('log').innerHTML=arr.length?arr.map(x=>`<tr><td>${x.date}</td><td>${x.pair}</td><td>${x.dir}</td><td>${x.price}</td><td>${x.sl??'—'}</td><td>${x.tp??'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="muted">Henüz kayıt yok.</td></tr>'}
+$('save').onclick=()=>{
+ if(!lastSignal||!latest){alert('Önce canlı veri ve sinyal oluşmalı.');return;}
+ const price=Number($('entry').value)||lastSignal.price,arr=readLog();
+ arr.unshift({date:new Date().toLocaleString('tr-TR'),pair:lastSignal.pair,dir:$('side').value,price,sl:lastSignal.sl,tp:lastSignal.tp});
+ localStorage.setItem('bekoLog',JSON.stringify(arr.slice(0,100)));render();
+};
+$('clear').onclick=()=>{if(confirm('Bu telefondaki işlem günlüğü silinsin mi?')){localStorage.removeItem('bekoLog');render();}};
+render();refreshAll();refreshAllTF();quoteTimer=setInterval(refreshQuote,QUOTE_INTERVAL);tfConfig.forEach(cfg=>tfTimers.push(setInterval(()=>refreshTF(cfg),cfg.every)));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshAll();refreshAllTF();}});
+</script></body></html>
